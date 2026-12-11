@@ -10,7 +10,11 @@ const OPTIONS: { value: Locale; label: string }[] = [
 export function LanguageToggle() {
   const { locale } = useI18n()
   return (
-    <div role="radiogroup" aria-label="Language" className="inline-flex rounded-[8px] bg-fill p-0.5 text-[12px] font-medium">
+    <div
+      role="radiogroup"
+      aria-label="Language"
+      className="inline-flex rounded-[8px] border border-border bg-surface-subtle p-0.5 text-[12px] font-medium"
+    >
       {OPTIONS.map(({ value, label }) => (
         <button
           key={value}
@@ -18,8 +22,10 @@ export function LanguageToggle() {
           role="radio"
           aria-checked={locale === value}
           onClick={() => void updateSettings({ locale: value })}
-          className={`h-6 rounded-[6px] px-3 transition-colors ${
-            locale === value ? 'bg-card text-label shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-label-2 hover:text-label'
+          className={`h-[24px] cursor-pointer rounded-[6px] px-2.5 transition-all duration-150 ${
+            locale === value
+              ? 'bg-card text-label shadow-[0_1px_2px_rgb(0_0_0/0.08)]'
+              : 'text-label-3 hover:text-label'
           }`}
         >
           {label}

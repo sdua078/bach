@@ -26,23 +26,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[60] flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[60] flex justify-center px-4 md:bottom-6 md:left-[220px] lg:left-[232px]">
         <AnimatePresence>
           {toast && (
             <m.div
               key={toast.id}
               role="status"
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.96 }}
+              exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={spring}
-              className="pointer-events-auto flex items-center gap-4 rounded-full bg-[#2c2c2e] py-2.5 pr-2.5 pl-5 text-[15px] text-white shadow-lg dark:bg-[#3a3a3c]"
+              className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/10 bg-[#18181b] py-2 pr-2 pl-4 text-[13.5px] font-medium text-white shadow-elevated dark:bg-[#27272a]"
             >
               <span>{toast.message}</span>
               {toast.action && (
                 <button
                   type="button"
-                  className="rounded-full px-3 py-1 font-semibold text-[#5fd4d6] active:opacity-50"
+                  className="cursor-pointer rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold text-[#5fd4d6] transition-colors hover:bg-white/15 active:opacity-70"
                   onClick={() => {
                     toast.action?.onClick()
                     setToast(null)

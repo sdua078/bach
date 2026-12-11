@@ -1,6 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#0F8B8D"/>
-  <path d="M512 248 L792 488 L742 488 L742 752 L282 752 L282 488 L232 488 Z" fill="#ffffff"/>
-  <rect x="452" y="588" width="120" height="164" rx="14" fill="#0F8B8D"/>
-  <path d="M232 812 Q372 772 512 812 T792 812" stroke="#ffffff" stroke-width="28" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#149E9F"/>
+      <stop offset="100%" stop-color="#0B6D6F"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6F7F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- Subtle geometric cabin silhouette -->
+  <path
+    d="M512 248 L774 472 C784 480 778 496 765 496 L724 496 L724 726 C724 742 711 756 694 756 L330 756 C313 756 300 742 300 726 L300 496 L259 496 C246 496 240 480 250 472 Z"
+    fill="url(#roof)"
+  />
+  <!-- Clean architectural doorway -->
+  <rect x="462" y="576" width="100" height="180" rx="24" fill="#0D7E80"/>
+  <!-- Calm horizon wave -->
+  <path
+    d="M272 824 C368 794 440 854 512 824 C584 794 656 854 752 824"
+    stroke="#FFFFFF"
+    stroke-width="26"
+    fill="none"
+    stroke-linecap="round"
+    opacity="0.72"
+  />
 </svg>

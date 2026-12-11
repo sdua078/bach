@@ -1,66 +1,110 @@
 @import 'tailwindcss';
 
-/* iOS-style tokens. Dark mode follows the system only. */
+/* Refined modern macOS / Linear-inspired neutral tokens. Dark mode follows system. */
 :root {
-  --bg: #f2f2f7;
+  --bg: #fafafa;
+  --sidebar: #f4f4f5;
   --card: #ffffff;
-  --card-pressed: #e5e5ea;
-  --label: #000000;
-  --label-2: rgb(60 60 67 / 0.6);
-  --label-3: rgb(60 60 67 / 0.3);
-  --separator: rgb(60 60 67 / 0.29);
-  --fill: rgb(120 120 128 / 0.12);
-  --bar: rgb(249 249 249 / 0.8);
-  --sidebar: #e9e9ee;
+  --card-hover: #f9fafb;
+  --card-pressed: #f1f2f4;
+  --surface-subtle: #f4f4f5;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --separator: #e4e4e7;
+  --fill: rgb(24 24 27 / 0.05);
+  --bar: rgb(250 250 250 / 0.82);
+
+  --label: #09090b;
+  --label-2: #52525b;
+  --label-3: #71717a;
+  --label-4: #a1a1aa;
+
   --accent: #0f8b8d;
-  --accent-soft: rgb(15 139 141 / 0.12);
-  --red: #ff3b30;
-  --green: #248a3d;
-  --orange: #c93400;
-  --yellow-soft: rgb(255 204 0 / 0.18);
+  --accent-hover: #0c7476;
+  --accent-soft: rgb(15 139 141 / 0.09);
+  --accent-border: rgb(15 139 141 / 0.24);
+
+  --red: #dc2626;
+  --red-soft: rgb(220 38 38 / 0.08);
+  --green: #15803d;
+  --green-soft: rgb(21 128 61 / 0.1);
+  --orange: #b45309;
+  --yellow-soft: rgb(245 158 11 / 0.1);
+  --yellow-border: rgb(245 158 11 / 0.28);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 1px var(--border);
+  --shadow-elevated: 0 16px 40px -8px rgb(0 0 0 / 0.12), 0 2px 8px -2px rgb(0 0 0 / 0.06), 0 0 0 1px var(--border);
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.05);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --card-pressed: #2c2c2e;
-    --label: #ffffff;
-    --label-2: rgb(235 235 245 / 0.6);
-    --label-3: rgb(235 235 245 / 0.3);
-    --separator: rgb(84 84 88 / 0.6);
-    --fill: rgb(118 118 128 / 0.24);
-    --bar: rgb(22 22 23 / 0.8);
-    --sidebar: #161618;
+    --bg: #0b0c0e;
+    --sidebar: #101114;
+    --card: #15171b;
+    --card-hover: #1b1e24;
+    --card-pressed: #22252d;
+    --surface-subtle: #1c1f26;
+    --border: rgb(255 255 255 / 0.09);
+    --border-strong: rgb(255 255 255 / 0.16);
+    --separator: rgb(255 255 255 / 0.09);
+    --fill: rgb(255 255 255 / 0.06);
+    --bar: rgb(11 12 14 / 0.82);
+
+    --label: #f4f4f5;
+    --label-2: #a1a1aa;
+    --label-3: #82828c;
+    --label-4: #52525b;
+
     --accent: #2fb5b7;
-    --accent-soft: rgb(47 181 183 / 0.18);
-    --red: #ff453a;
-    --green: #30d158;
-    --orange: #ff9f0a;
-    --yellow-soft: rgb(255 214 10 / 0.16);
+    --accent-hover: #3cc6c8;
+    --accent-soft: rgb(47 181 183 / 0.14);
+    --accent-border: rgb(47 181 183 / 0.28);
+
+    --red: #f87171;
+    --red-soft: rgb(248 113 113 / 0.12);
+    --green: #34d399;
+    --green-soft: rgb(52 211 153 / 0.12);
+    --orange: #fbbf24;
+    --yellow-soft: rgb(251 191 36 / 0.11);
+    --yellow-border: rgb(251 191 36 / 0.24);
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px var(--border);
+    --shadow-elevated: 0 24px 56px rgb(0 0 0 / 0.6), 0 0 0 1px var(--border-strong);
+    --shadow-control: 0 1px 2px rgb(0 0 0 / 0.35);
     color-scheme: dark;
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
   --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
   --color-card-pressed: var(--card-pressed);
-  --color-label: var(--label);
-  --color-label-2: var(--label-2);
-  --color-label-3: var(--label-3);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-separator: var(--separator);
   --color-fill: var(--fill);
   --color-bar: var(--bar);
-  --color-sidebar: var(--sidebar);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-label-4: var(--label-4);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
   --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
   --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
   --color-orange: var(--orange);
   --color-yellow-soft: var(--yellow-soft);
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue',
+  --color-yellow-border: var(--yellow-border);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue',
     Roboto, 'Noto Sans SC', sans-serif;
 }
 
@@ -70,6 +114,7 @@ body {
   color: var(--label);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
@@ -79,17 +124,67 @@ body {
   min-height: 100dvh;
 }
 
-/* iOS zooms into inputs smaller than 16px. Layered so utility classes can still override. */
-@layer base {
-  input,
-  select,
-  textarea {
-    font-size: 17px;
+/* Prevent iOS Safari zoom on inputs < 16px on mobile screens only. */
+@media (max-width: 767px) {
+  @layer base {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
+}
+
+/* Refined custom range slider */
+input[type='range'].bach-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].bach-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+input[type='range'].bach-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
+input[type='range'].bach-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+input[type='range'].bach-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 @utility num {
   font-variant-numeric: tabular-nums;
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+@utility shadow-elevated {
+  box-shadow: var(--shadow-elevated);
 }
 
 @utility pt-safe {

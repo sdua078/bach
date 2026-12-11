@@ -25,7 +25,7 @@ function Shell() {
   return (
     <HashRouter>
       {desktop && <Sidebar />}
-      <main className={desktop ? 'ml-56' : ''}>
+      <main className={desktop ? 'ml-[220px] lg:ml-[232px]' : ''}>
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<SummaryPage />} />

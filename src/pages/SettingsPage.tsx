@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { centsToInput, Field, MoneyInput, parseMoney, TextInput } from '../components/form'
+import { centsToInput, Field, MoneyInput, parseMoney, SelectInput, TextInput } from '../components/form'
 import { useToast } from '../components/toast'
-import { Footnote, Group, InfoTip, Page, Row } from '../components/ui'
+import { ConfirmDialog, Footnote, Group, InfoTip, Page, Row } from '../components/ui'
 import { useSettings } from '../db/hooks'
 import { clearAll, getTaxYear, saveTaxYear, updateSettings } from '../db/repo'
 import type { TaxYear } from '../db/schema'
@@ -18,13 +18,13 @@ export function SettingsPage() {
   const year = useLiveQuery(() => getTaxYear(taxYear), [taxYear])
 
   return (
-    <Page title={t.settings.title} back={{ to: '/more', label: t.more.title }} wide>
-      <div className="space-y-8 md:grid md:grid-cols-2 md:items-start md:gap-8 md:space-y-0">
-        <div className="space-y-8">
+    <Page title={t.settings.title} badge={t.common.taxYear(taxYear)} back={{ to: '/more', label: t.more.title }} wide>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
           {year && <TaxSettings year={year} />}
           <LanguageSettings />
         </div>
-        <div className="space-y-8">
+        <div className="space-y-6">
           <DataSettings />
           <About />
         </div>
@@ -39,7 +39,9 @@ function TaxSettings({ year }: { year: TaxYear }) {
   const [salary, setSalary] = useState(centsToInput(year.estimatedSalary))
   const [paye, setPaye] = useState(centsToInput(year.payeWithheld))
   // Shown as $ per $100, the way the ACC invoice prints it.
-  const [workLevy, setWorkLevy] = useState(year.workLevyRate === undefined ? '' : String(+(year.workLevyRate * 100).toFixed(4)))
+  const [workLevy, setWorkLevy] = useState(
+    year.workLevyRate === undefined ? '' : String(+(year.workLevyRate * 100).toFixed(4)),
+  )
 
   const save = (patch: Partial<TaxYear>) => void saveTaxYear({ ...year, ...patch })
 
@@ -104,18 +106,17 @@ function LanguageSettings() {
   return (
     <Group header={t.settings.language}>
       <Field label={t.settings.language}>
-        <select
+        <SelectInput
           value={settings.locale ?? 'system'}
           onChange={(e) => {
             const v = e.target.value
             void updateSettings({ locale: v === 'en' || v === 'zh' ? v : undefined })
           }}
-          className="appearance-none bg-transparent text-right text-[17px] text-label-2 outline-none"
         >
           <option value="system">{t.settings.languageSystem}</option>
           <option value="en">English</option>
           <option value="zh">简体中文</option>
-        </select>
+        </SelectInput>
       </Field>
     </Group>
   )
@@ -127,32 +128,49 @@ function DataSettings() {
   const toast = useToast()
   const { exportNow, importFromFile } = useBackup()
   const [persisted, setPersisted] = useState<boolean | null>(null)
+  const [clearStep, setClearStep] = useState<0 | 1 | 2>(0)
 
   useEffect(() => {
     void platform.storage.isPersisted().then(setPersisted)
   }, [])
 
-  const clear = async () => {
-    if (!window.confirm(t.settings.clearConfirm1)) return
-    if (!window.confirm(t.settings.clearConfirm2)) return
+  const confirmClear = async () => {
+    if (clearStep === 1) {
+      setClearStep(2)
+      return
+    }
+    setClearStep(0)
     await clearAll()
     toast(t.common.deleted)
   }
 
   return (
-    <Group
-      header={t.settings.data}
-      footer={
-        <>
-          {settings.lastExportAt ? t.settings.lastExport(dateTime(settings.lastExportAt)) : t.settings.neverExported}
-          {persisted !== null && <> · {persisted ? t.settings.storagePersisted : t.settings.storageNotPersisted}</>}
-        </>
-      }
-    >
-      <Row label={t.settings.export} tone="accent" onClick={() => void exportNow()} />
-      <Row label={t.settings.import} tone="accent" onClick={() => void importFromFile()} />
-      <Row label={t.settings.clear} tone="red" onClick={() => void clear()} />
-    </Group>
+    <>
+      <Group
+        header={t.settings.data}
+        footer={
+          <>
+            {settings.lastExportAt ? t.settings.lastExport(dateTime(settings.lastExportAt)) : t.settings.neverExported}
+            {persisted !== null && <> · {persisted ? t.settings.storagePersisted : t.settings.storageNotPersisted}</>}
+          </>
+        }
+      >
+        <Row label={t.settings.export} tone="accent" onClick={() => void exportNow()} />
+        <Row label={t.settings.import} tone="accent" onClick={() => void importFromFile()} />
+        <Row label={t.settings.clear} tone="red" onClick={() => setClearStep(1)} />
+      </Group>
+
+      <ConfirmDialog
+        open={clearStep > 0}
+        title={t.settings.clear}
+        message={clearStep === 1 ? t.settings.clearConfirm1 : t.settings.clearConfirm2}
+        confirmLabel={clearStep === 1 ? t.common.next : t.common.delete}
+        cancelLabel={t.common.cancel}
+        tone="danger"
+        onConfirm={() => void confirmClear()}
+        onCancel={() => setClearStep(0)}
+      />
+    </>
   )
 }
 
@@ -163,15 +181,11 @@ function About() {
     <>
       <Group header={t.settings.sources}>
         {rules.sources.map((url) => (
-          <a key={url} href={url} target="_blank" rel="noreferrer" className="block truncate py-2.5 pr-4 text-[15px] text-accent active:opacity-50">
-            {url.replace(/^https:\/\/(www\.)?/, '')}
-          </a>
+          <Row key={url} href={url} label={url.replace(/^https:\/\/(www\.)?/, '')} />
         ))}
       </Group>
-      <Footnote>
-        {t.appName} · {t.settings.version(__APP_VERSION__)}
-        <br />
-        {t.disclaimer.short}
+      <Footnote className="text-left">
+        {t.appName} · {t.settings.version(__APP_VERSION__)} — {t.disclaimer.short}
       </Footnote>
     </>
   )

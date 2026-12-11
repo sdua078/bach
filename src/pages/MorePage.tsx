@@ -4,7 +4,11 @@ import { Group, Page, Row } from '../components/ui'
 import { useI18n } from '../i18n'
 
 function Icon({ children }: { children: ReactNode }) {
-  return <span className="flex size-[29px] items-center justify-center rounded-[7px] bg-accent text-white">{children}</span>
+  return (
+    <span className="flex size-7 items-center justify-center rounded-[7px] border border-border bg-surface-subtle text-accent">
+      {children}
+    </span>
+  )
 }
 
 export function MorePage() {
@@ -17,7 +21,7 @@ export function MorePage() {
           label={
             <span className="flex items-center gap-3">
               <Icon>
-                <House className="size-[18px]" strokeWidth={1.75} />
+                <House className="size-4" strokeWidth={1.75} />
               </Icon>
               {t.more.homeOffice}
             </span>
@@ -28,7 +32,7 @@ export function MorePage() {
           label={
             <span className="flex items-center gap-3">
               <Icon>
-                <SettingsIcon className="size-[18px]" strokeWidth={1.75} />
+                <SettingsIcon className="size-4" strokeWidth={1.75} />
               </Icon>
               {t.more.settings}
             </span>

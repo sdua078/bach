@@ -1,15 +1,18 @@
+import { ChevronDown, X } from 'lucide-react'
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
 import { Drawer } from 'vaul'
-import type { InputHTMLAttributes, ReactNode } from 'react'
 import { useI18n } from '../i18n'
 import { useIsDesktop } from '../lib/useIsDesktop'
+import { Button } from './ui'
 
-/** Bottom sheet on phones, right-hand panel on desktop. Swipe / Esc / click outside to dismiss. */
+/** Bottom sheet on phones, macOS/Linear slide-over inspector panel on desktop. */
 export function Sheet({
   open,
   onOpenChange,
   title,
   onSave,
   saveDisabled,
+  footerLeft,
   children,
 }: {
   open: boolean
@@ -17,22 +20,32 @@ export function Sheet({
   title: string
   onSave: () => void
   saveDisabled?: boolean
+  /** Optional left-aligned action in the desktop footer (e.g. Delete). */
+  footerLeft?: ReactNode
   children: ReactNode
 }) {
   const { t } = useI18n()
   const desktop = useIsDesktop()
+
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange} repositionInputs={false} direction={desktop ? 'right' : 'bottom'}>
+    <Drawer.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      repositionInputs={false}
+      direction={desktop ? 'right' : 'bottom'}
+    >
       <Drawer.Portal>
-        <Drawer.Overlay className={`fixed inset-0 z-40 ${desktop ? 'bg-black/15' : 'bg-black/40'}`} />
+        <Drawer.Overlay
+          className={`fixed inset-0 z-40 ${desktop ? 'bg-black/20 backdrop-blur-[1px]' : 'bg-black/40'}`}
+        />
         <Drawer.Content
           className={
             desktop
-              ? 'fixed inset-y-2 right-2 z-50 flex w-[440px] flex-col rounded-[12px] bg-bg shadow-2xl outline-none'
-              : 'fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[94dvh] max-w-2xl flex-col rounded-t-[12px] bg-bg outline-none'
+              ? 'fixed inset-y-3 right-3 z-50 flex w-[440px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[14px] bg-bg shadow-elevated outline-none'
+              : 'fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[94dvh] max-w-2xl flex-col overflow-hidden rounded-t-[16px] bg-bg shadow-elevated outline-none'
           }
         >
-          {!desktop && <div className="mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full bg-label-3" />}
+          {!desktop && <div className="mx-auto mt-2.5 h-[4px] w-9 shrink-0 rounded-full bg-border-strong" />}
           <form
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={(e) => {
@@ -40,23 +53,56 @@ export function Sheet({
               if (!saveDisabled) onSave()
             }}
           >
-            <div className="flex h-12 shrink-0 items-center justify-between px-4">
-              <button type="button" className="text-[17px] text-accent active:opacity-50" onClick={() => onOpenChange(false)}>
-                {t.common.cancel}
-              </button>
-              <Drawer.Title className="text-[17px] font-semibold">{title}</Drawer.Title>
-              <button
-                type="submit"
-                disabled={saveDisabled}
-                className="text-[17px] font-semibold text-accent active:opacity-50 disabled:text-label-3"
-              >
-                {t.common.save}
-              </button>
-            </div>
+            {desktop ? (
+              <div className="flex h-13 shrink-0 items-center justify-between border-b border-border bg-card px-5">
+                <Drawer.Title className="text-[15px] font-semibold tracking-[-0.01em] text-label">
+                  {title}
+                </Drawer.Title>
+                <button
+                  type="button"
+                  aria-label={t.common.cancel}
+                  onClick={() => onOpenChange(false)}
+                  className="cursor-pointer rounded-md p-1 text-label-3 transition-colors hover:bg-fill hover:text-label"
+                >
+                  <X className="size-4" strokeWidth={1.75} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
+                <button
+                  type="button"
+                  className="cursor-pointer text-[15px] text-label-2 active:opacity-50"
+                  onClick={() => onOpenChange(false)}
+                >
+                  {t.common.cancel}
+                </button>
+                <Drawer.Title className="text-[15px] font-semibold text-label">{title}</Drawer.Title>
+                <button
+                  type="submit"
+                  disabled={saveDisabled}
+                  className="cursor-pointer text-[15px] font-semibold text-accent active:opacity-50 disabled:text-label-4"
+                >
+                  {t.common.save}
+                </button>
+              </div>
+            )}
             <Drawer.Description className="sr-only">{title}</Drawer.Description>
-            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+24px)]">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+24px)] md:px-5 md:py-5">
               {children}
             </div>
+            {desktop && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border bg-card px-5 py-3">
+                <div>{footerLeft}</div>
+                <div className="flex items-center gap-2">
+                  <Button variant="secondary" onClick={() => onOpenChange(false)}>
+                    {t.common.cancel}
+                  </Button>
+                  <Button type="submit" variant="primary" disabled={saveDisabled}>
+                    {t.common.save}
+                  </Button>
+                </div>
+              </div>
+            )}
           </form>
         </Drawer.Content>
       </Drawer.Portal>
@@ -64,38 +110,64 @@ export function Sheet({
   )
 }
 
-/** Label on the left, input on the right, inside a Group. */
+/** Label on the left, tactile bordered control on the right, inside a Group. */
 export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <label className="flex min-h-11 items-center gap-3 py-1.5 pr-4">
-      <span className="shrink-0 text-[17px] md:text-[15px]">{label}</span>
-      <span className="flex min-w-0 flex-1 justify-end">{children}</span>
+    <label className="flex min-h-[48px] items-center justify-between gap-4 px-4 py-2">
+      <span className="min-w-0 text-[13.5px] leading-5 text-label">{label}</span>
+      <span className="flex shrink-0 items-center justify-end">{children}</span>
     </label>
   )
 }
 
-const inputClass =
-  'num w-full min-w-0 bg-transparent text-right text-[17px] md:text-[15px] text-label-2 outline-none placeholder:text-label-3 focus:text-label'
+const controlBox =
+  'h-[34px] w-[176px] sm:w-[200px] rounded-[8px] border border-border bg-bg/70 px-2.5 text-[13.5px] text-label shadow-[var(--shadow-control)] outline-none transition duration-150 hover:border-border-strong focus:border-accent focus:bg-card focus:ring-2 focus:ring-accent/15 placeholder:text-label-4'
 
-export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${inputClass} ${props.className ?? ''}`} />
+export function TextInput({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={`num text-right ${controlBox} ${className}`} />
 }
 
-/** Dollar amount typed as text, e.g. "1,234.50". */
+/** Dollar amount input with a crisp inline $ prefix. */
 export function MoneyInput({
   value,
   onChange,
+  placeholder = '0.00',
+  className = '',
   ...rest
 }: { value: string; onChange: (v: string) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
   return (
-    <TextInput
-      inputMode="decimal"
-      placeholder="$0.00"
-      autoComplete="off"
-      {...rest}
-      value={value}
-      onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
-    />
+    <div
+      className={`flex h-[34px] w-[176px] items-center rounded-[8px] border border-border bg-bg/70 px-2.5 shadow-[var(--shadow-control)] transition duration-150 hover:border-border-strong focus-within:border-accent focus-within:bg-card focus-within:ring-2 focus-within:ring-accent/15 sm:w-[200px] ${className}`}
+    >
+      <span className="pointer-events-none mr-1 select-none text-[13px] font-medium text-label-3">$</span>
+      <input
+        inputMode="decimal"
+        placeholder={placeholder.replace(/^\$/, '')}
+        autoComplete="off"
+        {...rest}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
+        className="num w-full min-w-0 bg-transparent text-right text-[13.5px] text-label outline-none placeholder:text-label-4"
+      />
+    </div>
+  )
+}
+
+/** Styled native select with a crisp chevron indicator. */
+export function SelectInput({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className={`relative w-[176px] sm:w-[200px] ${className}`}>
+      <select
+        {...props}
+        className="h-[34px] w-full cursor-pointer appearance-none truncate rounded-[8px] border border-border bg-bg/70 py-0 pr-8 pl-2.5 text-[13.5px] text-label shadow-[var(--shadow-control)] outline-none transition duration-150 hover:border-border-strong focus:border-accent focus:bg-card focus:ring-2 focus:ring-accent/15"
+      >
+        {children}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-label-3"
+        strokeWidth={2}
+      />
+    </div>
   )
 }
 
@@ -112,14 +184,22 @@ export function centsToInput(cents: number | undefined): string {
   return (cents / 100).toFixed(2).replace(/\.00$/, '')
 }
 
-/** 0–100% slider in steps of 5, shown as a big percentage. */
-export function PercentSlider({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
+/** 0–100% slider in steps of 5, with a filled track and pill badge. */
+export function PercentSlider({
+  value,
+  onChange,
+  label,
+}: {
+  value: number
+  onChange: (v: number) => void
+  label: string
+}) {
   const pct = Math.round(value * 100)
   return (
-    <div className="py-3 pr-4">
-      <div className="flex items-baseline justify-between">
-        <span className="text-[17px] md:text-[15px]">{label}</span>
-        <span className="num text-[17px] font-semibold text-accent md:text-[15px]">{pct}%</span>
+    <div className="px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[13.5px] leading-5 text-label">{label}</span>
+        <span className="num rounded-md bg-accent-soft px-2 py-0.5 text-[12.5px] font-semibold text-accent">{pct}%</span>
       </div>
       <input
         type="range"
@@ -129,13 +209,16 @@ export function PercentSlider({ value, onChange, label }: { value: number; onCha
         value={pct}
         aria-label={label}
         onChange={(e) => onChange(Number(e.target.value) / 100)}
-        className="mt-2 w-full accent-[var(--accent)]"
+        style={{
+          background: `linear-gradient(to right, var(--accent) ${pct}%, var(--border-strong) ${pct}%)`,
+        }}
+        className="bach-slider mt-3 w-full"
       />
     </div>
   )
 }
 
-/** Large centered amount for the main field of a sheet. */
+/** Large centered amount card for the primary field of a sheet. */
 export function HeroMoneyInput({
   value,
   onChange,
@@ -148,10 +231,10 @@ export function HeroMoneyInput({
   autoFocus?: boolean
 }) {
   return (
-    <label className="block rounded-[10px] bg-card px-4 py-4 text-center">
-      <span className="block text-[13px] text-label-2">{label}</span>
-      <span className="mt-1 flex items-baseline justify-center">
-        <span className="text-[34px] font-semibold text-label-3">$</span>
+    <label className="block cursor-text rounded-[12px] border border-border bg-card px-4 py-5 text-center shadow-card transition duration-150 hover:border-border-strong focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+      <span className="block text-[12px] font-medium text-label-2">{label}</span>
+      <span className="mt-1.5 flex items-baseline justify-center gap-0.5">
+        <span className="text-[28px] font-semibold text-label-3">$</span>
         <input
           inputMode="decimal"
           autoComplete="off"
@@ -159,8 +242,8 @@ export function HeroMoneyInput({
           placeholder="0"
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
-          className="num w-full max-w-[12ch] bg-transparent text-center !text-[40px] font-semibold tracking-tight outline-none placeholder:text-label-3"
-          style={{ width: `${Math.max(1, value.length) + 1}ch` }}
+          className="num max-w-[12ch] bg-transparent text-center !text-[38px] leading-[44px] font-semibold tracking-[-0.02em] text-label outline-none placeholder:text-label-4"
+          style={{ width: `${Math.max(1, value.length) + 0.8}ch` }}
         />
       </span>
     </label>

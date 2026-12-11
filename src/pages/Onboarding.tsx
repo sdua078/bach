@@ -1,8 +1,8 @@
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
-import { Field, MoneyInput, parseMoney } from '../components/form'
+import { parseMoney } from '../components/form'
 import { LanguageToggle } from '../components/LanguageToggle'
-import { Group, spring } from '../components/ui'
+import { spring } from '../components/ui'
 import { saveTaxYear, updateSettings } from '../db/repo'
 import { useI18n } from '../i18n'
 import { currentTaxYear } from '../lib/taxYear'
@@ -21,65 +21,87 @@ export function Onboarding({ disclaimerAccepted }: { disclaimerAccepted: boolean
   }
 
   return (
-    <div className="md:flex md:min-h-dvh md:items-center md:justify-center">
-    <div className="pt-safe mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] md:min-h-0 md:w-[440px] md:rounded-[16px] md:bg-card md:px-10 md:py-10 md:shadow-[0_0_0_0.5px_var(--separator),0_20px_50px_rgb(0_0_0/0.08)]">
-      <AnimatePresence mode="wait">
-        <m.div
-          key={step}
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
-          transition={spring}
-          className="flex flex-1 flex-col"
-        >
-          {step === 'disclaimer' ? (
-            <>
-              <div className="flex-1 pt-16 md:flex-none md:pt-0 md:pb-10">
-                <div className="flex items-center justify-between">
-                  <p className="text-[17px] font-semibold text-accent">{t.appName}</p>
-                  <LanguageToggle />
+    <div className="min-h-dvh bg-bg md:flex md:items-center md:justify-center md:bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_52%)] md:p-6">
+      <div className="pt-safe mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] md:min-h-0 md:w-[448px] md:rounded-[16px] md:bg-card md:p-8 md:shadow-elevated">
+        <div className="mb-8 flex items-center justify-between pt-6 md:pt-0">
+          <div className="flex items-center gap-2.5">
+            <img src="./icon.svg" alt="" className="size-7 rounded-[7px] shadow-[0_1px_2px_rgb(0_0_0/0.15)]" />
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-label">{t.appName}</span>
+            <span className="num rounded-md border border-border bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-label-3">
+              {step === 'disclaimer' ? '1 / 2' : '2 / 2'}
+            </span>
+          </div>
+          <LanguageToggle />
+        </div>
+
+        <AnimatePresence mode="wait">
+          <m.div
+            key={step}
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={spring}
+            className="flex flex-1 flex-col"
+          >
+            {step === 'disclaimer' ? (
+              <>
+                <div className="flex-1 md:flex-none md:pb-8">
+                  <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-label md:text-[26px]">
+                    {t.disclaimer.title}
+                  </h1>
+                  <div className="mt-4 space-y-3 text-[14px] leading-[22px] text-label-2">
+                    {t.disclaimer.body.map((p) => (
+                      <p key={p}>{p}</p>
+                    ))}
+                  </div>
                 </div>
-                <h1 className="mt-2 text-[34px] leading-[41px] font-bold tracking-tight">{t.disclaimer.title}</h1>
-                <div className="mt-6 space-y-4 text-[17px] leading-[24px] text-label-2">
-                  {t.disclaimer.body.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                </div>
-              </div>
-              <PrimaryButton
-                onClick={() => {
-                  void updateSettings({ disclaimerAccepted: true })
-                  setStep('salary')
+                <PrimaryButton
+                  onClick={() => {
+                    void updateSettings({ disclaimerAccepted: true })
+                    setStep('salary')
+                  }}
+                >
+                  {t.disclaimer.accept}
+                </PrimaryButton>
+              </>
+            ) : (
+              <form
+                className="flex flex-1 flex-col"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void finish()
                 }}
               >
-                {t.disclaimer.accept}
-              </PrimaryButton>
-            </>
-          ) : (
-            <form
-              className="flex flex-1 flex-col"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void finish()
-              }}
-            >
-              <div className="flex-1 pt-16 md:flex-none md:pt-0 md:pb-10">
-                <h1 className="text-[34px] leading-[41px] font-bold tracking-tight">{t.onboarding.salaryTitle}</h1>
-                <p className="mt-3 mb-8 text-[17px] leading-[24px] text-label-2">{t.onboarding.salaryBody}</p>
-                <Group>
-                  <Field label={t.onboarding.salaryLabel}>
-                    <MoneyInput value={salary} onChange={setSalary} autoFocus />
-                  </Field>
-                </Group>
-              </div>
-              <PrimaryButton type="submit" disabled={salaryCents === undefined}>
-                {t.onboarding.start}
-              </PrimaryButton>
-            </form>
-          )}
-        </m.div>
-      </AnimatePresence>
-    </div>
+                <div className="flex-1 md:flex-none md:pb-8">
+                  <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-label md:text-[26px]">
+                    {t.onboarding.salaryTitle}
+                  </h1>
+                  <p className="mt-2.5 text-[14px] leading-[22px] text-label-2">{t.onboarding.salaryBody}</p>
+
+                  <label className="mt-6 block">
+                    <span className="mb-1.5 block text-[12.5px] font-medium text-label-2">{t.onboarding.salaryLabel}</span>
+                    <div className="flex h-11 items-center rounded-[10px] border border-border bg-bg/70 px-3.5 shadow-[var(--shadow-control)] transition duration-150 hover:border-border-strong focus-within:border-accent focus-within:bg-card focus-within:ring-2 focus-within:ring-accent/15">
+                      <span className="pointer-events-none mr-1.5 select-none text-[16px] font-medium text-label-3">$</span>
+                      <input
+                        inputMode="decimal"
+                        autoComplete="off"
+                        autoFocus
+                        placeholder="0.00"
+                        value={salary}
+                        onChange={(e) => setSalary(e.target.value.replace(/[^\d.,]/g, ''))}
+                        className="num w-full bg-transparent text-[17px] font-medium text-label outline-none placeholder:text-label-4"
+                      />
+                    </div>
+                  </label>
+                </div>
+                <PrimaryButton type="submit" disabled={salaryCents === undefined}>
+                  {t.onboarding.start}
+                </PrimaryButton>
+              </form>
+            )}
+          </m.div>
+        </AnimatePresence>
+      </div>
     </div>
   )
 }
@@ -100,9 +122,9 @@ function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      whileTap={{ scale: 0.97 }}
+      whileTap={{ scale: 0.98 }}
       transition={spring}
-      className="h-[50px] w-full rounded-[12px] bg-accent text-[17px] font-semibold text-white disabled:opacity-40"
+      className="h-10 w-full cursor-pointer rounded-[9px] bg-accent text-[14.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.12)] transition-colors hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-40"
     >
       {children}
     </m.button>

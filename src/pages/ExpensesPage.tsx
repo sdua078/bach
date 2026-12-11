@@ -1,10 +1,19 @@
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { mulRate } from '../calc'
 import { AddButton } from '../components/TabBar'
-import { centsToInput, Field, HeroMoneyInput, parseMoney, PercentSlider, Sheet, TextInput } from '../components/form'
+import {
+  centsToInput,
+  Field,
+  HeroMoneyInput,
+  parseMoney,
+  PercentSlider,
+  SelectInput,
+  Sheet,
+  TextInput,
+} from '../components/form'
+import { CellInput, CellSelect, QuickRow, RowChevronCell, Table, TableEmpty, Td, Th, Tr } from '../components/table'
 import { useToast } from '../components/toast'
-import { CellInput, CellSelect, QuickRow, Table, Td, Th, Tr } from '../components/table'
 import { Button, Footnote, Group, Page, Row } from '../components/ui'
 import { useExpenses, useSettings } from '../db/hooks'
 import { addExpense, defaultBusinessUse, deleteExpense, updateExpense } from '../db/repo'
@@ -25,11 +34,11 @@ export function ExpensesPage() {
   return (
     <Page
       title={t.expenses.title}
-      subtitle={t.common.taxYear(taxYear)}
+      badge={t.common.taxYear(taxYear)}
       wide
       actions={
-        <Button onClick={() => open(null)}>
-          <Plus className="size-4" strokeWidth={2} />
+        <Button variant="secondary" onClick={() => open(null)}>
+          <Plus className="size-3.5" strokeWidth={2} />
           {t.expenses.add}
         </Button>
       }
@@ -40,14 +49,16 @@ export function ExpensesPage() {
         <ExpenseList expenses={expenses} onEdit={open} />
       )}
       {!desktop && <AddButton label={t.expenses.add} onClick={() => open(null)} />}
-      {sheet && <ExpenseSheet key={sheet.key} taxYear={taxYear} editing={sheet.editing} onClose={() => setSheet(null)} />}
+      {sheet && (
+        <ExpenseSheet key={sheet.key} taxYear={taxYear} editing={sheet.editing} onClose={() => setSheet(null)} />
+      )}
     </Page>
   )
 }
 
 function ExpenseList({ expenses, onEdit }: { expenses: Expense[]; onEdit: (e: Expense) => void }) {
   const { t, money, date, percent } = useI18n()
-  if (expenses.length === 0) return <Footnote>{t.expenses.empty}</Footnote>
+  if (expenses.length === 0) return <Footnote className="py-10">{t.expenses.empty}</Footnote>
   return (
     <Group>
       {expenses.map((e) => (
@@ -55,7 +66,7 @@ function ExpenseList({ expenses, onEdit }: { expenses: Expense[]; onEdit: (e: Ex
           key={e.id}
           label={e.item || t.expenses.categories[e.category]}
           sub={`${date(e.date)} · ${t.expenses.categories[e.category]}${e.businessUse < 1 ? ` · ${percent(e.businessUse)}` : ''}`}
-          detail={<span className="text-label">{money(mulRate(e.amount, e.businessUse))}</span>}
+          detail={<span className="font-semibold text-label">{money(mulRate(e.amount, e.businessUse))}</span>}
           onClick={() => onEdit(e)}
         />
       ))}
@@ -63,7 +74,15 @@ function ExpenseList({ expenses, onEdit }: { expenses: Expense[]; onEdit: (e: Ex
   )
 }
 
-function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses: Expense[]; onEdit: (e: Expense) => void }) {
+function ExpenseTable({
+  taxYear,
+  expenses,
+  onEdit,
+}: {
+  taxYear: string
+  expenses: Expense[]
+  onEdit: (e: Expense) => void
+}) {
   const { t, money, date, percent } = useI18n()
   const settings = useSettings()
   const itemRef = useRef<HTMLInputElement>(null)
@@ -90,7 +109,7 @@ function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -98,14 +117,15 @@ function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses
         }}
       >
         <Table
+          minWidth="min-w-[820px]"
           head={
             <>
-              <Th className="w-[150px]">{t.common.date}</Th>
+              <Th className="w-[148px]">{t.common.date}</Th>
               <Th>{t.expenses.item}</Th>
-              <Th className="w-[200px]">{t.expenses.category}</Th>
-              <Th right className="w-[130px]">{t.expenses.amount}</Th>
-              <Th right className="w-[100px]">{t.expenses.businessUseShort}</Th>
-              <Th right className="w-[130px]">{t.expenses.deductibleCol}</Th>
+              <Th className="w-[190px]">{t.expenses.category}</Th>
+              <Th right className="w-[124px]">{t.expenses.amount}</Th>
+              <Th right className="w-[96px]">{t.expenses.businessUseShort}</Th>
+              <Th right className="w-[124px]">{t.expenses.deductibleCol}</Th>
               <Th className="w-[96px]" />
             </>
           }
@@ -113,22 +133,28 @@ function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses
             expenses.length > 0 && (
               <>
                 <Td colSpan={3}>{t.common.total}</Td>
-                <Td right>{money(expenses.reduce((a, e) => a + e.amount, 0))}</Td>
+                <Td right muted>{money(expenses.reduce((a, e) => a + e.amount, 0))}</Td>
                 <Td />
-                <Td right>{money(expenses.reduce((a, e) => a + mulRate(e.amount, e.businessUse), 0))}</Td>
+                <Td right className="text-accent">{money(expenses.reduce((a, e) => a + mulRate(e.amount, e.businessUse), 0))}</Td>
                 <Td />
               </>
             )
           }
         >
           <QuickRow>
-            <td className="py-2 pr-2 pl-3">
+            <td className="py-2.5 pr-2 pl-3">
               <CellInput type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} required />
             </td>
-            <td className="px-2 py-2">
-              <CellInput ref={itemRef} autoFocus value={item} placeholder={t.expenses.itemPlaceholder} onChange={(e) => setItem(e.target.value)} />
+            <td className="px-2 py-2.5">
+              <CellInput
+                ref={itemRef}
+                autoFocus
+                value={item}
+                placeholder={t.expenses.itemPlaceholder}
+                onChange={(e) => setItem(e.target.value)}
+              />
             </td>
-            <td className="px-2 py-2">
+            <td className="px-2 py-2.5">
               <CellSelect value={category} onChange={(e) => setCategory(e.target.value as ExpenseCategory)}>
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -137,7 +163,7 @@ function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses
                 ))}
               </CellSelect>
             </td>
-            <td className="px-2 py-2">
+            <td className="px-2 py-2.5">
               <CellInput
                 inputMode="decimal"
                 placeholder="$0.00"
@@ -146,7 +172,7 @@ function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses
                 className="num text-right"
               />
             </td>
-            <td className="px-2 py-2">
+            <td className="px-2 py-2.5">
               <div className="relative">
                 <CellInput
                   inputMode="numeric"
@@ -154,33 +180,45 @@ function ExpenseTable({ taxYear, expenses, onEdit }: { taxYear: string; expenses
                   onChange={(e) => setUsePct(e.target.value.replace(/[^\d]/g, ''))}
                   className="num pr-6 text-right"
                 />
-                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[14px] text-label-2">%</span>
+                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12.5px] text-label-3">
+                  %
+                </span>
               </div>
             </td>
-            <td className="num px-4 py-2 text-right text-label-2">{amountCents !== undefined ? money(mulRate(amountCents, use)) : '—'}</td>
-            <td className="py-2 pr-3 pl-2 text-right">
-              <Button type="submit" variant="primary" disabled={!valid}>
+            <td className="num px-4 py-2.5 text-right text-[13px] font-medium text-label-2">
+              {amountCents !== undefined ? money(mulRate(amountCents, use)) : '—'}
+            </td>
+            <td className="py-2.5 pr-3 pl-2 text-right">
+              <Button type="submit" variant="primary" size="sm" disabled={!valid}>
                 {t.common.add} ↵
               </Button>
             </td>
           </QuickRow>
-          {expenses.map((e) => (
-            <Tr key={e.id} onClick={() => onEdit(e)}>
-              <Td muted>{date(e.date)}</Td>
-              <Td>{e.item}</Td>
-              <Td muted>{t.expenses.categories[e.category]}</Td>
-              <Td right>{money(e.amount)}</Td>
-              <Td right muted>{percent(e.businessUse)}</Td>
-              <Td right>{money(mulRate(e.amount, e.businessUse))}</Td>
-              <Td />
-            </Tr>
-          ))}
+          {expenses.length === 0 ? (
+            <TableEmpty colSpan={7} message={t.expenses.empty} />
+          ) : (
+            expenses.map((e) => (
+              <Tr key={e.id} onClick={() => onEdit(e)}>
+                <Td muted className="num whitespace-nowrap">{date(e.date)}</Td>
+                <Td className="font-medium">{e.item}</Td>
+                <Td>
+                  <span className="inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[12px] text-label-2">
+                    {t.expenses.categories[e.category]}
+                  </span>
+                </Td>
+                <Td right muted>{money(e.amount)}</Td>
+                <Td right muted>{percent(e.businessUse)}</Td>
+                <Td right className="font-medium">{money(mulRate(e.amount, e.businessUse))}</Td>
+                <RowChevronCell />
+              </Tr>
+            ))
+          )}
         </Table>
       </form>
-      <p className="px-1 text-[12px] text-label-2">
-        {!dateOk ? <span className="text-red">{t.common.unsupportedYear}</span> : t.expenses.quickHint}
-      </p>
-      <p className="px-1 text-[12px] text-label-2">{t.expenses.businessUseInfo}</p>
+      <div className="space-y-1 px-1 text-[12px] leading-[18px] text-label-3">
+        <p>{!dateOk ? <span className="font-medium text-red">{t.common.unsupportedYear}</span> : t.expenses.quickHint}</p>
+        <p>{t.expenses.businessUseInfo}</p>
+      </div>
     </div>
   )
 }
@@ -189,10 +227,11 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
   const { t, money } = useI18n()
   const toast = useToast()
   const settings = useSettings()
+  const desktop = useIsDesktop()
   const [open, setOpen] = useState(true)
   const close = () => {
     setOpen(false)
-    setTimeout(onClose, 300)
+    setTimeout(onClose, 260)
   }
 
   const [amount, setAmount] = useState(centsToInput(editing?.amount))
@@ -230,12 +269,22 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
       title={editing ? t.expenses.edit : t.expenses.add}
       onSave={() => void save()}
       saveDisabled={!valid}
+      footerLeft={
+        editing && (
+          <Button variant="ghost" onClick={() => void remove()} className="text-red hover:bg-red-soft hover:text-red">
+            <Trash2 className="size-3.5" strokeWidth={1.75} />
+            {t.common.delete}
+          </Button>
+        )
+      }
     >
       <HeroMoneyInput label={t.expenses.amount} value={amount} onChange={setAmount} autoFocus={!editing} />
       {amountCents !== undefined && (
-        <p className="-mt-3 text-center text-[15px] font-medium text-accent">
-          {t.expenses.deductible(money(mulRate(amountCents, use)))}
-        </p>
+        <div className="-mt-2 flex justify-center">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-[12.5px] font-medium text-accent">
+            {t.expenses.deductible(money(mulRate(amountCents, use)))}
+          </p>
+        </div>
       )}
 
       <Group>
@@ -243,17 +292,13 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
           <TextInput value={item} onChange={(e) => setItem(e.target.value)} placeholder={t.expenses.itemPlaceholder} />
         </Field>
         <Field label={t.expenses.category}>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-            className="max-w-[60vw] appearance-none truncate bg-transparent text-right text-[17px] text-label-2 outline-none"
-          >
+          <SelectInput value={category} onChange={(e) => setCategory(e.target.value as ExpenseCategory)}>
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {t.expenses.categories[c]}
               </option>
             ))}
-          </select>
+          </SelectInput>
         </Field>
       </Group>
 
@@ -270,7 +315,7 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
         </Field>
       </Group>
 
-      {editing && (
+      {editing && !desktop && (
         <Group>
           <Row label={t.common.delete} tone="red" onClick={() => void remove()} />
         </Group>
