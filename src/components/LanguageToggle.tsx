@@ -13,7 +13,7 @@ export function LanguageToggle() {
     <div
       role="radiogroup"
       aria-label="Language"
-      className="inline-flex rounded-[8px] border border-border bg-surface-subtle p-0.5 text-[12px] font-medium"
+      className="inline-flex rounded-[0.5rem] border border-border bg-surface-subtle p-0.5 text-[0.75rem] font-medium"
     >
       {OPTIONS.map(({ value, label }) => (
         <button
@@ -22,10 +22,10 @@ export function LanguageToggle() {
           role="radio"
           aria-checked={locale === value}
           onClick={() => void updateSettings({ locale: value })}
-          className={`h-[24px] cursor-pointer rounded-[6px] px-2.5 transition-all duration-150 ${
+          className={`min-h-8 cursor-pointer rounded-[0.375rem] px-3 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/45 md:min-h-0 md:h-[1.625rem] md:px-2.5 ${
             locale === value
               ? 'bg-card text-label shadow-[0_1px_2px_rgb(0_0_0/0.08)]'
-              : 'text-label-3 hover:text-label'
+              : 'text-label-2 hover:text-label'
           }`}
         >
           {label}

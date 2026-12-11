@@ -5,7 +5,7 @@ import { useI18n } from '../i18n'
 
 function Icon({ children }: { children: ReactNode }) {
   return (
-    <span className="flex size-7 items-center justify-center rounded-[7px] border border-border bg-surface-subtle text-accent">
+    <span className="flex size-7 items-center justify-center rounded-[0.4375rem] border border-border bg-surface-subtle text-accent-text">
       {children}
     </span>
   )

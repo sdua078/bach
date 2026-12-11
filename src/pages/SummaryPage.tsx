@@ -58,32 +58,35 @@ export function SummaryPage() {
       daysBetween(settings.lastExportAt.slice(0, 10), today) > BACKUP_AFTER_DAYS)
 
   const over = s.shortfall < 0
-  const fundedPct = s.toPrepare > 0 ? Math.min(100, Math.max(0, Math.round((s.setAsideSoFar / s.toPrepare) * 100))) : over ? 100 : 0
+  const fundedPct =
+    s.toPrepare > 0
+      ? Math.min(100, Math.max(0, Math.round((s.setAsideSoFar / s.toPrepare) * 100)))
+      : over
+        ? 100
+        : 0
 
   const hero = (
-    <section className="flex h-full flex-col justify-between rounded-[12px] bg-card p-5 shadow-card md:p-6">
+    <section className="flex h-full flex-col justify-between rounded-[0.75rem] bg-card p-5 shadow-card md:p-6">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.75rem] font-medium ${
               over
                 ? 'bg-green-soft text-green'
                 : s.shortfall > 0
-                  ? 'bg-accent-soft text-accent'
+                  ? 'bg-accent-soft text-accent-text'
                   : 'bg-surface-subtle text-label-2'
             }`}
           >
             <span
               className={`size-1.5 rounded-full ${
-                over ? 'bg-green' : s.shortfall > 0 ? 'bg-accent' : 'bg-label-4'
+                over ? 'bg-green' : s.shortfall > 0 ? 'bg-accent' : 'bg-label-3'
               }`}
             />
             {over ? t.summary.overSaved : t.summary.stillToSetAside}
           </span>
           {s.toPrepare > 0 && (
-            <span className="num text-[12px] font-medium text-label-3">
-              {fundedPct}%
-            </span>
+            <span className="num text-[0.8125rem] font-medium text-label-2">{fundedPct}%</span>
           )}
         </div>
 
@@ -92,14 +95,14 @@ export function SummaryPage() {
           initial={{ opacity: 0.4, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={spring}
-          className={`num mt-3 text-[40px] leading-[46px] font-semibold tracking-[-0.03em] md:text-[48px] md:leading-[54px] ${
+          className={`num mt-3 text-[2.5rem] leading-[2.875rem] font-semibold tracking-[-0.03em] md:text-[3rem] md:leading-[3.375rem] ${
             over ? 'text-green' : 'text-label'
           }`}
         >
           {moneyShort(Math.abs(s.shortfall))}
         </m.p>
 
-        <p className="mt-1.5 text-[13.5px] leading-5 text-label-2">
+        <p className="mt-1.5 text-[0.9375rem] leading-[1.375rem] text-label-2 md:text-[0.875rem] md:leading-[1.25rem]">
           {s.incomeTotal > 0
             ? t.summary.savedSoFar(money(s.setAsideSoFar), percent(s.suggestedRate))
             : t.summary.noIncomeYet(percent(s.suggestedRate))}
@@ -107,7 +110,14 @@ export function SummaryPage() {
 
         {s.toPrepare > 0 && (
           <div className="mt-4">
-            <div className="h-[6px] w-full overflow-hidden rounded-full bg-surface-subtle">
+            <div
+              role="progressbar"
+              aria-valuenow={fundedPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t.summary.toPrepare}
+              className="h-[0.375rem] w-full overflow-hidden rounded-full bg-surface-subtle"
+            >
               <m.div
                 initial={false}
                 animate={{ width: `${fundedPct}%` }}
@@ -121,22 +131,22 @@ export function SummaryPage() {
 
       <div className="mt-6 grid grid-cols-3 gap-4 border-t border-border pt-4">
         <div>
-          <p className="text-[11.5px] font-medium text-label-3">{t.summary.income}</p>
-          <p className="num mt-1 truncate text-[17px] font-semibold text-label md:text-[19px]">
+          <p className="text-[0.75rem] font-medium text-label-3">{t.summary.income}</p>
+          <p className="num mt-1 truncate text-[1.125rem] font-semibold text-label md:text-[1.1875rem]">
             {moneyShort(s.incomeTotal)}
           </p>
         </div>
         <div>
-          <p className="text-[11.5px] font-medium text-label-3">{t.summary.deductions}</p>
-          <p className="num mt-1 truncate text-[17px] font-semibold text-label-2 md:text-[19px]">
+          <p className="text-[0.75rem] font-medium text-label-3">{t.summary.deductions}</p>
+          <p className="num mt-1 truncate text-[1.125rem] font-semibold text-label-2 md:text-[1.1875rem]">
             {moneyShort(s.deductionsTotal)}
           </p>
         </div>
         <div>
-          <p className="text-[11.5px] font-medium text-label-3">{t.summary.profit}</p>
+          <p className="text-[0.75rem] font-medium text-label-3">{t.summary.profit}</p>
           <p
-            className={`num mt-1 truncate text-[17px] font-semibold md:text-[19px] ${
-              s.sideProfit < 0 ? 'text-red' : s.sideProfit > 0 ? 'text-accent' : 'text-label'
+            className={`num mt-1 truncate text-[1.125rem] font-semibold md:text-[1.1875rem] ${
+              s.sideProfit < 0 ? 'text-red' : 'text-label'
             }`}
           >
             {moneyShort(s.sideProfit)}
@@ -169,7 +179,7 @@ export function SummaryPage() {
   const installBanner = !installed && !installDismissed && (
     <Banner tone="neutral" onDismiss={{ label: t.summary.dismiss, onClick: dismissInstall }}>
       <p className="font-medium text-label">{desktop ? t.summary.installNudgeDesktop : t.summary.installNudge}</p>
-      <p className="mt-0.5 text-[12.5px] text-label-3">{desktop ? t.summary.installHowDesktop : t.summary.installHow}</p>
+      <p className="mt-0.5 text-[0.8125rem] text-label-2">{desktop ? t.summary.installHowDesktop : t.summary.installHow}</p>
     </Banner>
   )
 
@@ -194,10 +204,10 @@ export function SummaryPage() {
           }
           detail={<span className="text-label">{money(s.acc.amount)}</span>}
         />
-        <div className="bg-surface-subtle/35">
+        <div className="bg-surface-subtle/40">
           <Row
             label={<span className="font-semibold text-label">{t.summary.toPrepare}</span>}
-            detail={<span className="font-semibold text-accent">{money(s.toPrepare)}</span>}
+            detail={<span className="font-semibold text-label">{money(s.toPrepare)}</span>}
           />
         </div>
       </Group>
@@ -212,7 +222,7 @@ export function SummaryPage() {
         sub={s.payeIsEstimate ? t.summary.payeEstimated : undefined}
         detail={<span className="text-label">{money(s.paye)}</span>}
       />
-      <div className="px-4 py-3 text-[13px] leading-5 text-label-2">
+      <div className="px-4 py-3 text-[0.875rem] leading-[1.25rem] text-label-2 md:text-[0.8125rem]">
         {t.summary.marginal(percent(s.marginalRate), money(mulRate(10_000, s.marginalRate)))}
       </div>
     </Group>
@@ -227,7 +237,7 @@ export function SummaryPage() {
         label={t.summary.ir3Due}
         sub={rules.ir3DueDate}
         detail={
-          <span className="num inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[12px] font-medium text-label">
+          <span className="num inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[0.75rem] font-medium text-label">
             {t.summary.daysLeft(ir3Days)}
           </span>
         }
@@ -236,7 +246,7 @@ export function SummaryPage() {
         label={t.summary.taxDue}
         sub={rules.terminalTaxDate}
         detail={
-          <span className="num inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[12px] font-medium text-label">
+          <span className="num inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[0.75rem] font-medium text-label">
             {t.summary.daysLeft(taxDays)}
           </span>
         }
@@ -270,7 +280,7 @@ export function SummaryPage() {
           type="button"
           onClick={() => setDetailsOpen((o) => !o)}
           aria-expanded={detailsOpen}
-          className="mb-2 flex w-full cursor-pointer items-center justify-between rounded-[10px] border border-border bg-card px-4 py-2.5 text-[13.5px] font-medium text-label-2 shadow-card transition-colors active:bg-card-pressed"
+          className="mb-2 flex min-h-11 w-full cursor-pointer items-center justify-between rounded-[0.625rem] border border-border bg-card px-4 py-2.5 text-[0.9375rem] font-medium text-label-2 shadow-card transition-colors active:bg-card-pressed"
         >
           {t.summary.details}
           <ChevronDown className={`size-4 transition-transform ${detailsOpen ? 'rotate-180' : ''}`} strokeWidth={1.75} />

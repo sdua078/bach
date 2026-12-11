@@ -1,7 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { mulRate } from '../calc'
-import { AddButton } from '../components/TabBar'
 import {
   centsToInput,
   Field,
@@ -21,6 +20,7 @@ import { EXPENSE_CATEGORIES, type Expense, type ExpenseCategory } from '../db/sc
 import { useI18n } from '../i18n'
 import { currentTaxYear, defaultEntryDate } from '../lib/taxYear'
 import { useIsDesktop } from '../lib/useIsDesktop'
+import { platform } from '../platform'
 import { rulesForDate } from '../tax-rules'
 
 export function ExpensesPage() {
@@ -42,13 +42,25 @@ export function ExpensesPage() {
           {t.expenses.add}
         </Button>
       }
+      mobileAction={
+        <button
+          type="button"
+          aria-label={t.expenses.add}
+          onClick={() => {
+            platform.haptics.tap()
+            open(null)
+          }}
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full text-accent-text active:bg-fill"
+        >
+          <Plus className="size-6" strokeWidth={2.2} />
+        </button>
+      }
     >
       {desktop ? (
         <ExpenseTable taxYear={taxYear} expenses={expenses} onEdit={open} />
       ) : (
         <ExpenseList expenses={expenses} onEdit={open} />
       )}
-      {!desktop && <AddButton label={t.expenses.add} onClick={() => open(null)} />}
       {sheet && (
         <ExpenseSheet key={sheet.key} taxYear={taxYear} editing={sheet.editing} onClose={() => setSheet(null)} />
       )}
@@ -117,16 +129,16 @@ function ExpenseTable({
         }}
       >
         <Table
-          minWidth="min-w-[820px]"
+          minWidth="min-w-[51.25rem]"
           head={
             <>
-              <Th className="w-[148px]">{t.common.date}</Th>
+              <Th className="w-[9.25rem]">{t.common.date}</Th>
               <Th>{t.expenses.item}</Th>
-              <Th className="w-[190px]">{t.expenses.category}</Th>
-              <Th right className="w-[124px]">{t.expenses.amount}</Th>
-              <Th right className="w-[96px]">{t.expenses.businessUseShort}</Th>
-              <Th right className="w-[124px]">{t.expenses.deductibleCol}</Th>
-              <Th className="w-[96px]" />
+              <Th className="w-[11.875rem]">{t.expenses.category}</Th>
+              <Th right className="w-[7.75rem]">{t.expenses.amount}</Th>
+              <Th right className="w-[6rem]">{t.expenses.businessUseShort}</Th>
+              <Th right className="w-[7.75rem]">{t.expenses.deductibleCol}</Th>
+              <Th className="w-[6rem]" />
             </>
           }
           foot={
@@ -135,7 +147,7 @@ function ExpenseTable({
                 <Td colSpan={3}>{t.common.total}</Td>
                 <Td right muted>{money(expenses.reduce((a, e) => a + e.amount, 0))}</Td>
                 <Td />
-                <Td right className="text-accent">{money(expenses.reduce((a, e) => a + mulRate(e.amount, e.businessUse), 0))}</Td>
+                <Td right>{money(expenses.reduce((a, e) => a + mulRate(e.amount, e.businessUse), 0))}</Td>
                 <Td />
               </>
             )
@@ -180,12 +192,12 @@ function ExpenseTable({
                   onChange={(e) => setUsePct(e.target.value.replace(/[^\d]/g, ''))}
                   className="num pr-6 text-right"
                 />
-                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12.5px] text-label-3">
+                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[0.75rem] text-label-3">
                   %
                 </span>
               </div>
             </td>
-            <td className="num px-4 py-2.5 text-right text-[13px] font-medium text-label-2">
+            <td className="num px-4 py-2.5 text-right text-[0.8125rem] font-medium text-label-2">
               {amountCents !== undefined ? money(mulRate(amountCents, use)) : '—'}
             </td>
             <td className="py-2.5 pr-3 pl-2 text-right">
@@ -195,14 +207,14 @@ function ExpenseTable({
             </td>
           </QuickRow>
           {expenses.length === 0 ? (
-            <TableEmpty colSpan={7} message={t.expenses.empty} />
+            <TableEmpty colSpan={7} message={t.expenses.emptyDesktop} />
           ) : (
             expenses.map((e) => (
               <Tr key={e.id} onClick={() => onEdit(e)}>
                 <Td muted className="num whitespace-nowrap">{date(e.date)}</Td>
                 <Td className="font-medium">{e.item}</Td>
                 <Td>
-                  <span className="inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[12px] text-label-2">
+                  <span className="inline-flex rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[0.75rem] text-label-2">
                     {t.expenses.categories[e.category]}
                   </span>
                 </Td>
@@ -215,7 +227,7 @@ function ExpenseTable({
           )}
         </Table>
       </form>
-      <div className="space-y-1 px-1 text-[12px] leading-[18px] text-label-3">
+      <div className="space-y-1 px-1 text-[0.75rem] leading-[1.125rem] text-label-3">
         <p>{!dateOk ? <span className="font-medium text-red">{t.common.unsupportedYear}</span> : t.expenses.quickHint}</p>
         <p>{t.expenses.businessUseInfo}</p>
       </div>
@@ -234,12 +246,27 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
     setTimeout(onClose, 260)
   }
 
-  const [amount, setAmount] = useState(centsToInput(editing?.amount))
-  const [item, setItem] = useState(editing?.item ?? '')
-  const [category, setCategory] = useState<ExpenseCategory>(editing?.category ?? 'software')
-  const [businessUse, setBusinessUse] = useState<number | null>(editing?.businessUse ?? null)
-  const [entryDate, setEntryDate] = useState(editing?.date ?? defaultEntryDate(taxYear))
-  const [note, setNote] = useState(editing?.note ?? '')
+  const initialAmount = centsToInput(editing?.amount)
+  const initialItem = editing?.item ?? ''
+  const initialCategory: ExpenseCategory = editing?.category ?? 'software'
+  const initialBusinessUse = editing?.businessUse ?? null
+  const initialDate = editing?.date ?? defaultEntryDate(taxYear)
+  const initialNote = editing?.note ?? ''
+
+  const [amount, setAmount] = useState(initialAmount)
+  const [item, setItem] = useState(initialItem)
+  const [category, setCategory] = useState<ExpenseCategory>(initialCategory)
+  const [businessUse, setBusinessUse] = useState<number | null>(initialBusinessUse)
+  const [entryDate, setEntryDate] = useState(initialDate)
+  const [note, setNote] = useState(initialNote)
+
+  const dirty =
+    amount !== initialAmount ||
+    item !== initialItem ||
+    category !== initialCategory ||
+    businessUse !== initialBusinessUse ||
+    entryDate !== initialDate ||
+    note !== initialNote
 
   // Follows the remembered share for the chosen category until the user moves the slider.
   const use = businessUse ?? defaultBusinessUse(settings, category)
@@ -269,6 +296,7 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
       title={editing ? t.expenses.edit : t.expenses.add}
       onSave={() => void save()}
       saveDisabled={!valid}
+      dirty={dirty}
       footerLeft={
         editing && (
           <Button variant="ghost" onClick={() => void remove()} className="text-red hover:bg-red-soft hover:text-red">
@@ -281,7 +309,7 @@ function ExpenseSheet({ taxYear, editing, onClose }: { taxYear: string; editing:
       <HeroMoneyInput label={t.expenses.amount} value={amount} onChange={setAmount} autoFocus={!editing} />
       {amountCents !== undefined && (
         <div className="-mt-2 flex justify-center">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-[12.5px] font-medium text-accent">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-[0.8125rem] font-medium text-accent-text">
             {t.expenses.deductible(money(mulRate(amountCents, use)))}
           </p>
         </div>

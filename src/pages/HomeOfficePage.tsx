@@ -29,13 +29,7 @@ export function HomeOfficePage() {
   const loaded = useLiveQuery(async () => ({ value: await getHomeOffice(taxYear) }), [taxYear])
 
   return (
-    <Page
-      title={t.homeOffice.title}
-      badge={t.common.taxYear(taxYear)}
-      subtitle={t.homeOffice.intro}
-      back={{ to: '/more', label: t.more.title }}
-      wide
-    >
+    <Page title={t.homeOffice.title} badge={t.common.taxYear(taxYear)} subtitle={t.homeOffice.intro} wide>
       {loaded && <HomeOfficeForm initial={loaded.value ?? EMPTY(taxYear)} />}
     </Page>
   )
@@ -142,8 +136,8 @@ function HomeOfficeForm({ initial }: { initial: HomeOffice }) {
     <div className="space-y-5 lg:sticky lg:top-8">
       <Group header={t.homeOffice.result} footer={r.rentCapped ? t.homeOffice.rentCapped : undefined}>
         <div className="px-4 py-4">
-          <p className="text-[12px] font-medium text-label-3">{t.homeOffice.total}</p>
-          <p className="num mt-1 text-[32px] leading-[38px] font-semibold tracking-[-0.025em] text-accent">
+          <p className="text-[0.75rem] font-medium text-label-3">{t.homeOffice.total}</p>
+          <p className="num mt-1 text-[2rem] leading-[2.375rem] font-semibold tracking-[-0.025em] text-label">
             {money(r.total)}
           </p>
         </div>
@@ -152,7 +146,7 @@ function HomeOfficeForm({ initial }: { initial: HomeOffice }) {
         <Row label={t.homeOffice.internetLine} detail={<span className="text-label">{money(r.internet)}</span>} />
       </Group>
       <Group header={t.homeOffice.howTitle} footer={t.homeOffice.coupleNote}>
-        <p className="px-4 py-3 text-[13px] leading-5 text-label-2">
+        <p className="px-4 py-3 text-[0.875rem] leading-[1.3125rem] text-label-2 md:text-[0.8125rem]">
           {t.homeOffice.how(percent(r.areaShare), percent(r.weekShare))}
         </p>
       </Group>

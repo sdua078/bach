@@ -1,13 +1,20 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
+import { todayIso } from '../calc'
 import { useToast } from '../components/toast'
 import { exportBackup, hasAnyRecords, markExported, parseBackup, restoreBackup } from '../db/repo'
+import type { Backup } from '../db/schema'
 import { useI18n } from '../i18n'
 import { platform } from '../platform'
-import { todayIso } from '../calc'
+
+export interface PendingImport {
+  backup: Backup
+  count: number
+}
 
 export function useBackup() {
   const { t } = useI18n()
   const toast = useToast()
+  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null)
 
   /** Resolves true once the file is saved (false if the user cancelled). */
   const saveBackup = useCallback(async (): Promise<boolean> => {
@@ -21,8 +28,8 @@ export function useBackup() {
     if (await saveBackup()) toast(t.settings.exportDone)
   }, [saveBackup, toast, t])
 
-  const importFromFile = useCallback(async () => {
-    let backup
+  const pickImportFile = useCallback(async () => {
+    let backup: Backup
     try {
       const json = await platform.files.pickJson()
       if (json === undefined) return
@@ -33,12 +40,20 @@ export function useBackup() {
     }
     const d = backup.data
     const count = d.incomes.length + d.expenses.length + d.homeOffice.length + d.assets.length
-    if (!window.confirm(t.settings.importConfirm(count))) return
+    setPendingImport({ backup, count })
+  }, [toast, t])
+
+  const confirmImport = useCallback(async () => {
+    if (!pendingImport) return
+    const { backup } = pendingImport
+    setPendingImport(null)
     // Safety net: keep a copy of what is about to be replaced. Abort if the user cancels it.
     if ((await hasAnyRecords()) && !(await saveBackup())) return
     await restoreBackup(backup)
     toast(t.settings.importDone)
-  }, [saveBackup, toast, t])
+  }, [pendingImport, saveBackup, toast, t])
 
-  return { exportNow, importFromFile }
+  const cancelImport = useCallback(() => setPendingImport(null), [])
+
+  return { exportNow, pickImportFile, pendingImport, confirmImport, cancelImport }
 }

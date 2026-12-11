@@ -1,7 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { suggestSetAside } from '../calc'
-import { AddButton } from '../components/TabBar'
 import { centsToInput, Field, HeroMoneyInput, MoneyInput, parseMoney, Sheet, TextInput } from '../components/form'
 import { CellInput, QuickRow, RowChevronCell, Table, TableEmpty, Td, Th, Tr } from '../components/table'
 import { useToast } from '../components/toast'
@@ -12,6 +11,7 @@ import type { Income } from '../db/schema'
 import { useI18n } from '../i18n'
 import { currentTaxYear, defaultEntryDate } from '../lib/taxYear'
 import { useIsDesktop } from '../lib/useIsDesktop'
+import { platform } from '../platform'
 import { rulesForDate } from '../tax-rules'
 
 export function IncomePage() {
@@ -33,13 +33,25 @@ export function IncomePage() {
           {t.income.add}
         </Button>
       }
+      mobileAction={
+        <button
+          type="button"
+          aria-label={t.income.add}
+          onClick={() => {
+            platform.haptics.tap()
+            open(null)
+          }}
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full text-accent-text active:bg-fill"
+        >
+          <Plus className="size-6" strokeWidth={2.2} />
+        </button>
+      }
     >
       {desktop ? (
         <IncomeTable taxYear={taxYear} incomes={incomes} onEdit={open} />
       ) : (
         <IncomeList incomes={incomes} onEdit={open} />
       )}
-      {!desktop && <AddButton label={t.income.add} onClick={() => open(null)} />}
       {sheet && <IncomeSheet key={sheet.key} taxYear={taxYear} editing={sheet.editing} onClose={() => setSheet(null)} />}
     </Page>
   )
@@ -107,14 +119,14 @@ function IncomeTable({ taxYear, incomes, onEdit }: { taxYear: string; incomes: I
         }}
       >
         <Table
-          minWidth="min-w-[660px]"
+          minWidth="min-w-[41.25rem]"
           head={
             <>
-              <Th className="w-[152px]">{t.common.date}</Th>
+              <Th className="w-[9.5rem]">{t.common.date}</Th>
               <Th>{t.income.source}</Th>
-              <Th right className="w-[164px]">{t.income.nzdReceived}</Th>
-              <Th right className="w-[164px]">{t.income.taxSetAsideShort}</Th>
-              <Th className="w-[96px]" />
+              <Th right className="w-[10.25rem]">{t.income.nzdReceived}</Th>
+              <Th right className="w-[10.25rem]">{t.income.taxSetAsideShort}</Th>
+              <Th className="w-[6rem]" />
             </>
           }
           foot={
@@ -162,14 +174,14 @@ function IncomeTable({ taxYear, incomes, onEdit }: { taxYear: string; incomes: I
             </td>
           </QuickRow>
           {incomes.length === 0 ? (
-            <TableEmpty colSpan={5} message={t.income.empty} />
+            <TableEmpty colSpan={5} message={t.income.emptyDesktop} />
           ) : (
             incomes.map((i) => (
               <Tr key={i.id} onClick={() => onEdit(i)}>
                 <Td muted className="num whitespace-nowrap">{date(i.date)}</Td>
                 <Td>
                   <span className="font-medium text-label">{i.source || '—'}</span>
-                  {i.note && <span className="ml-2 text-[12.5px] text-label-3">{i.note}</span>}
+                  {i.note && <span className="ml-2 text-[0.75rem] text-label-3">{i.note}</span>}
                 </Td>
                 <Td right className="font-medium">{money(i.nzdReceived + i.platformFees)}</Td>
                 <Td right muted>{money(i.taxSetAside)}</Td>
@@ -181,14 +193,14 @@ function IncomeTable({ taxYear, incomes, onEdit }: { taxYear: string; incomes: I
       </form>
 
       {!dateOk ? (
-        <p className="px-1 text-[12.5px] font-medium text-red">{t.common.unsupportedYear}</p>
+        <p className="px-1 text-[0.8125rem] font-medium text-red">{t.common.unsupportedYear}</p>
       ) : suggestion !== undefined && suggestion > 0 ? (
-        <div className="inline-flex items-center gap-2 rounded-[8px] border border-accent-border bg-accent-soft px-3 py-1.5 text-[12.5px] font-medium text-accent">
+        <div className="inline-flex items-center gap-2 rounded-[0.5rem] border border-accent-border bg-accent-soft px-3 py-1.5 text-[0.8125rem] font-medium text-accent-text">
           <span className="size-1.5 rounded-full bg-accent" />
           {t.income.suggestion(money(suggestion))}
         </div>
       ) : (
-        <p className="px-1 text-[12px] text-label-3">{t.income.quickHint}</p>
+        <p className="px-1 text-[0.75rem] text-label-3">{t.income.quickHint}</p>
       )}
     </div>
   )
@@ -210,16 +222,33 @@ function IncomeSheet({ taxYear, editing, onClose }: { taxYear: string; editing: 
     setTimeout(onClose, 260)
   }
 
-  const [nzd, setNzd] = useState(centsToInput(editing?.nzdReceived))
-  const [entryDate, setEntryDate] = useState(editing?.date ?? defaultEntryDate(taxYear))
-  const [source, setSource] = useState(editing?.source ?? settings.lastIncomeSource)
-  const [usd, setUsd] = useState(centsToInput(editing?.foreignAmount))
-  const [fees, setFees] = useState(centsToInput(editing?.platformFees))
-  const [note, setNote] = useState(editing?.note ?? '')
-  const [setAside, setSetAside] = useState(centsToInput(editing?.taxSetAside))
+  const initialNzd = centsToInput(editing?.nzdReceived)
+  const initialDate = editing?.date ?? defaultEntryDate(taxYear)
+  const initialSource = editing?.source ?? settings.lastIncomeSource
+  const initialUsd = centsToInput(editing?.foreignAmount)
+  const initialFees = centsToInput(editing?.platformFees)
+  const initialNote = editing?.note ?? ''
+  const initialSetAside = centsToInput(editing?.taxSetAside)
+
+  const [nzd, setNzd] = useState(initialNzd)
+  const [entryDate, setEntryDate] = useState(initialDate)
+  const [source, setSource] = useState(initialSource)
+  const [usd, setUsd] = useState(initialUsd)
+  const [fees, setFees] = useState(initialFees)
+  const [note, setNote] = useState(initialNote)
+  const [setAside, setSetAside] = useState(initialSetAside)
   const [showMore, setShowMore] = useState(
     Boolean(editing && (editing.foreignAmount || editing.platformFees || editing.note)),
   )
+
+  const dirty =
+    nzd !== initialNzd ||
+    entryDate !== initialDate ||
+    source !== initialSource ||
+    usd !== initialUsd ||
+    fees !== initialFees ||
+    note !== initialNote ||
+    setAside !== initialSetAside
 
   const nzdCents = parseMoney(nzd)
   const feeCents = parseMoney(fees) ?? 0
@@ -262,6 +291,7 @@ function IncomeSheet({ taxYear, editing, onClose }: { taxYear: string; editing: 
       title={editing ? t.income.edit : t.income.add}
       onSave={() => void save()}
       saveDisabled={nzdCents === undefined || !dateOk}
+      dirty={dirty}
       footerLeft={
         editing && (
           <Button variant="ghost" onClick={() => void remove()} className="text-red hover:bg-red-soft hover:text-red">
@@ -275,7 +305,7 @@ function IncomeSheet({ taxYear, editing, onClose }: { taxYear: string; editing: 
 
       {!editing && suggestion !== undefined && (
         <div className="-mt-2 flex justify-center">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-[12.5px] font-medium text-accent">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-[0.8125rem] font-medium text-accent-text">
             {suggestion > 0 ? t.income.suggestion(money(suggestion)) : t.income.noSuggestion}
           </p>
         </div>

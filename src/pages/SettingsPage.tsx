@@ -18,7 +18,7 @@ export function SettingsPage() {
   const year = useLiveQuery(() => getTaxYear(taxYear), [taxYear])
 
   return (
-    <Page title={t.settings.title} badge={t.common.taxYear(taxYear)} back={{ to: '/more', label: t.more.title }} wide>
+    <Page title={t.settings.title} wide>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="space-y-6">
           {year && <TaxSettings year={year} />}
@@ -126,7 +126,7 @@ function DataSettings() {
   const { t, dateTime } = useI18n()
   const settings = useSettings()
   const toast = useToast()
-  const { exportNow, importFromFile } = useBackup()
+  const { exportNow, pickImportFile, pendingImport, confirmImport, cancelImport } = useBackup()
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const [clearStep, setClearStep] = useState<0 | 1 | 2>(0)
 
@@ -156,17 +156,28 @@ function DataSettings() {
         }
       >
         <Row label={t.settings.export} tone="accent" onClick={() => void exportNow()} />
-        <Row label={t.settings.import} tone="accent" onClick={() => void importFromFile()} />
+        <Row label={t.settings.import} tone="accent" onClick={() => void pickImportFile()} />
         <Row label={t.settings.clear} tone="red" onClick={() => setClearStep(1)} />
       </Group>
+
+      <ConfirmDialog
+        open={pendingImport !== null}
+        title={t.settings.import}
+        message={pendingImport ? t.settings.importConfirm(pendingImport.count) : ''}
+        confirmLabel={t.settings.importReplace}
+        cancelLabel={t.common.cancel}
+        confirmVariant="danger"
+        onConfirm={() => void confirmImport()}
+        onCancel={cancelImport}
+      />
 
       <ConfirmDialog
         open={clearStep > 0}
         title={t.settings.clear}
         message={clearStep === 1 ? t.settings.clearConfirm1 : t.settings.clearConfirm2}
-        confirmLabel={clearStep === 1 ? t.common.next : t.common.delete}
+        confirmLabel={clearStep === 1 ? t.common.continue : t.settings.clear}
         cancelLabel={t.common.cancel}
-        tone="danger"
+        confirmVariant={clearStep === 1 ? 'secondary' : 'danger'}
         onConfirm={() => void confirmClear()}
         onCancel={() => setClearStep(0)}
       />
